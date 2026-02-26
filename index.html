@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS OS — Welcome to Survival Arena 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@300;400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow-x:hidden;background:#020510;cursor:none}
+
+:root{
+  --bg:#020510;--purple:#7B2FF7;--cyan:#00F5FF;--pink:#FF2E9F;
+  --green:#00FF88;--orange:#FF6B00;--text:#E8F4FD;
+  --glass:rgba(0,245,255,0.04);--border:rgba(0,245,255,0.12);
+}
+
+/* ═══ CUSTOM CURSOR ═══ */
+#cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(0,245,255,0.7);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s,background .2s;mix-blend-mode:screen}
+#cursor-dot{position:fixed;width:4px;height:4px;background:var(--cyan);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);box-shadow:0 0 8px var(--cyan)}
+#cursor-ring.hover{width:52px;height:52px;border-color:var(--pink);background:rgba(255,46,159,0.06)}
+.cursor-trail{position:fixed;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);background:var(--cyan);opacity:0.6;animation:trailFade .5s ease forwards}
+@keyframes trailFade{to{opacity:0;transform:translate(-50%,-50%) scale(0)}}
+
+/* ═══ CANVAS ═══ */
+#bg-canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+
+/* ═══ POST-PROCESS CANVAS ═══ */
+#post-canvas{position:fixed;inset:0;z-index:1;pointer-events:none;width:100%;height:100%}
+
+/* ═══ CINEMATIC INTRO ═══ */
+#intro-overlay{
+  position:fixed;inset:0;z-index:10000;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 1.2s ease;
+}
+#intro-overlay.fade{opacity:0;pointer-events:none}
+.intro-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(1.5rem,4vw,3rem);letter-spacing:12px;text-transform:uppercase;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  opacity:0;animation:introLogo 2s ease .5s forwards}
+.intro-sub{font-family:'Share Tech Mono',monospace;font-size:.65rem;letter-spacing:6px;color:rgba(0,245,255,.5);text-transform:uppercase;margin-top:1rem;opacity:0;animation:introLogo 1.5s ease 1.2s forwards}
+.intro-bar{width:200px;height:1px;background:rgba(255,255,255,.1);margin-top:2rem;overflow:hidden;opacity:0;animation:introLogo 1s ease 1.5s forwards}
+.intro-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0%;animation:introFill 2s ease 1.8s forwards}
+.intro-pct{font-family:'Share Tech Mono',monospace;font-size:.55rem;color:rgba(0,245,255,.4);letter-spacing:3px;margin-top:.5rem;opacity:0;animation:introLogo 1s ease 1.8s forwards}
+@keyframes introLogo{to{opacity:1}}
+@keyframes introFill{to{width:100%}}
+
+/* ═══ GRADIENTS & FX LAYERS ═══ */
+#vignette{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(2,5,16,.7) 100%)}
+#chromatic{position:fixed;inset:0;z-index:3;pointer-events:none;mix-blend-mode:screen;opacity:.03;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,245,255,.015) 2px,rgba(0,245,255,.015) 4px)}
+#scanline{position:fixed;left:0;right:0;height:3px;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(0,245,255,.5),rgba(123,47,247,.8),rgba(0,245,255,.5),transparent);animation:scanDown 3s linear infinite;opacity:.4}
+@keyframes scanDown{0%{top:-3px;opacity:0}5%{opacity:.5}95%{opacity:.3}100%{top:100vh;opacity:0}}
+
+/* ═══ ANIMATION SCENE ═══ */
+#animation-scene{
+  position:fixed;inset:0;z-index:5;
+  display:flex;align-items:center;justify-content:center;
+  transition:opacity 1s ease;
+}
+#animation-scene.hidden{opacity:0;pointer-events:none}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 5%;
+  max-width: 900px;
+}
+
+.sys-tag{font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:6px;color:rgba(0,245,255,.7);text-transform:uppercase;border:1px solid rgba(0,245,255,.2);padding:.3rem 1.2rem;margin-bottom:1.5rem;display:inline-flex;align-items:center;gap:.6rem;opacity:0;animation:fadeUpIn 1s ease .8s forwards}
+.sys-tag-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green);animation:hdot 1s ease-in-out infinite;flex-shrink:0}
+@keyframes fadeUpIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hdot{0%,100%{opacity:1;box-shadow:0 0 4px currentColor}50%{opacity:.2;box-shadow:none}}
+
+.hero-title{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(2.2rem,7.5vw,7rem);line-height:1;letter-spacing:2px;text-transform:uppercase;position:relative;margin-bottom:.6rem;opacity:0;animation:fadeUpIn 1s ease 1s forwards}
+.t-line1{display:block;position:relative}
+.t-line1-inner{display:inline-block;background:linear-gradient(135deg,#fff 0%,var(--cyan) 40%,var(--purple) 80%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 25px rgba(0,245,255,.35));animation:titleShimmer 4s ease-in-out infinite alternate}
+.t-line2{display:block;color:transparent;-webkit-text-stroke:1.5px rgba(255,46,159,.5);font-size:.35em;letter-spacing:18px;margin-top:.2em;filter:drop-shadow(0 0 10px rgba(255,46,159,.4));animation:fadeUpIn 1s ease 1.2s both;opacity:0}
+@keyframes titleShimmer{from{filter:drop-shadow(0 0 20px rgba(0,245,255,.3))}to{filter:drop-shadow(0 0 50px rgba(123,47,247,.7))}}
+
+.hero-sub{font-family:'Rajdhani',sans-serif;font-weight:300;font-size:clamp(.85rem,1.6vw,1.15rem);letter-spacing:5px;color:rgba(232,244,253,.45);text-transform:uppercase;margin-bottom:2.5rem;opacity:0;animation:fadeUpIn 1s ease 1.4s forwards}
+.hero-sub em{font-style:normal;color:var(--cyan)}
+
+/* Transition message */
+.transition-msg{
+  font-family:'Share Tech Mono',monospace;
+  font-size:.75rem;
+  letter-spacing:4px;
+  color:rgba(0,245,255,.6);
+  text-transform:uppercase;
+  margin-top:2rem;
+  opacity:0;
+  animation:fadeUpIn 1s ease 2s forwards, pulse 2s ease-in-out 3s infinite;
+}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* ═══ REGISTRATION PAGE (HIDDEN INITIALLY) ═══ */
+#registration-page{
+  position:fixed;inset:0;z-index:6;
+  background:#0B0F1A;
+  overflow-y:auto;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1s ease;
+}
+#registration-page.visible{opacity:1;pointer-events:all}
+
+/* Grid background for registration */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(8,217,214,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(8,217,214,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridPulse 8s ease-in-out infinite;
+}
+@keyframes gridPulse {
+  0%,100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* Floating orbs */
+.orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: orbFloat linear infinite;
+}
+.orb-1 { width: 400px; height: 400px; background: rgba(255,46,99,0.08); top: -100px; left: -100px; animation-duration: 20s; }
+.orb-2 { width: 300px; height: 300px; background: rgba(8,217,214,0.06); bottom: 20%; right: -80px; animation-duration: 15s; animation-delay: -7s; }
+.orb-3 { width: 500px; height: 500px; background: rgba(0,255,136,0.04); top: 40%; left: 30%; animation-duration: 25s; animation-delay: -12s; }
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  25% { transform: translate(30px,-40px) scale(1.05); }
+  50% { transform: translate(-20px,30px) scale(0.95); }
+  75% { transform: translate(40px,20px) scale(1.02); }
+}
+
+/* Registration content */
+.reg-content{
+  position:relative;
+  z-index:1;
+  min-height:100vh;
+  padding:6rem 5%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+.section-header{text-align:center;margin-bottom:3rem}
+.section-label{font-family:'Share Tech Mono',monospace;font-size:.7rem;color:#FF2E63;letter-spacing:4px;text-transform:uppercase;margin-bottom:.75rem}
+.section-title{font-family:'Orbitron',monospace;font-weight:700;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:3px;text-transform:uppercase;margin-bottom:.5rem}
+.divider{width:60px;height:2px;background:linear-gradient(90deg,#FF2E63,#08D9D6);margin:1rem auto 1.5rem}
+.section-sub{color:rgba(232,234,237,0.6);font-size:1.1rem;font-weight:400;letter-spacing:1px}
+
+.reg-container {
+  max-width: 580px;
+  width:100%;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  padding: 3rem;
+  border-radius: 4px;
+  position: relative;
+}
+
+.progress-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 4px 4px 0 0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #FF2E63, #08D9D6);
+  transition: width 0.5s ease;
+}
+
+.form-group {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+.form-group input,
+.form-group select {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 1.1rem 1rem 0.4rem;
+  color: #E8EAED;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  -webkit-appearance: none;
+}
+.form-group select option { background: #141A2A; }
+.form-group label {
+  position: absolute;
+  top: 50%; left: 1rem;
+  transform: translateY(-50%);
+  color: rgba(232,234,237,0.6);
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  font-weight: 500;
+}
+.form-group input:focus,
+.form-group input:not(:placeholder-shown),
+.form-group select:focus {
+  border-color: #08D9D6;
+  box-shadow: 0 0 0 1px rgba(8,217,214,0.3), inset 0 0 20px rgba(8,217,214,0.03);
+}
+.form-group input:focus ~ label,
+.form-group input:not(:placeholder-shown) ~ label,
+.form-group select:focus ~ label,
+.form-group select.has-value ~ label {
+  top: 0.55rem;
+  font-size: 0.65rem;
+  color: #08D9D6;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.form-group.error input,
+.form-group.error select { border-color: #FF3B3B; box-shadow: 0 0 0 1px rgba(255,59,59,0.3); }
+.form-group.error { animation: shake 0.4s ease; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+.error-msg {
+  font-size: 0.75rem;
+  color: #FF3B3B;
+  letter-spacing: 1px;
+  margin-top: 0.35rem;
+  display: none;
+}
+.form-group.error .error-msg { display: block; }
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+.checkbox-group input[type="checkbox"] {
+  width: 16px; height: 16px;
+  accent-color: #FF2E63;
+  cursor: pointer;
+}
+.checkbox-group label {
+  font-size: 0.85rem;
+  color: rgba(232,234,237,0.6);
+  cursor: pointer;
+}
+.checkbox-group label a { color: #FF2E63; }
+
+.form-submit {
+  width: 100%;
+  padding: 1.1rem;
+  background: #FF2E63;
+  color: white;
+  border: none;
+  font-family: 'Orbitron', monospace;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  box-shadow: 0 0 25px rgba(255,46,99,0.4);
+}
+.form-submit:hover { box-shadow: 0 0 40px rgba(255,46,99,0.7); transform: translateY(-2px); }
+
+.success-msg {
+  display: none;
+  text-align: center;
+  padding: 2rem;
+}
+.success-msg .success-icon { font-size: 3rem; margin-bottom: 1rem; }
+.success-msg h3 {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+  color: #00FF88;
+  text-shadow: 0 0 20px rgba(0,255,136,0.5);
+}
+
+/* Back button */
+.back-btn{
+  position:fixed;
+  top:2rem;
+  left:2rem;
+  z-index:100;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(0,245,255,0.3);
+  color:#08D9D6;
+  padding:0.7rem 1.5rem;
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.3s;
+  text-decoration:none;
+  display:inline-block;
+}
+.back-btn:hover{
+  background:rgba(0,245,255,0.1);
+  box-shadow:0 0 20px rgba(0,245,255,0.3);
+}
+
+/* Theme Toggle Button */
+.theme-toggle{
+  position:fixed;
+  top:2rem;
+  right:2rem;
+  z-index:100;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(0,245,255,0.3);
+  color:#08D9D6;
+  font-size:1.5rem;
+  cursor:pointer;
+  transition:all 0.3s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.theme-toggle:hover{
+  background:rgba(0,245,255,0.1);
+  box-shadow:0 0 20px rgba(0,245,255,0.3);
+  transform:rotate(180deg);
+}
+
+/* Light Theme */
+body.light-theme{background:#f5f5f5;color:#1a1a1a}
+body.light-theme #registration-page{background:#ffffff}
+body.light-theme .grid-bg{background-image:linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px),linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px)}
+body.light-theme .orb-1{background:rgba(255,46,99,0.15)}
+body.light-theme .orb-2{background:rgba(8,217,214,0.12)}
+body.light-theme .orb-3{background:rgba(0,255,136,0.08)}
+body.light-theme .section-title,body.light-theme .games-title,body.light-theme .quiz-title,body.light-theme .lb-title{color:#1a1a1a}
+body.light-theme .section-sub,body.light-theme .quiz-subtitle,body.light-theme .lb-subtitle{color:#666}
+body.light-theme .reg-container,body.light-theme .game-card,body.light-theme .quiz-container,body.light-theme .lb-container{background:rgba(0,0,0,0.03);border-color:rgba(0,0,0,0.1)}
+body.light-theme .form-group input,body.light-theme .form-group select{background:rgba(0,0,0,0.02);border-color:rgba(0,0,0,0.15);color:#1a1a1a}
+body.light-theme .form-group label{color:#666}
+body.light-theme .game-name,body.light-theme .quiz-question{color:#1a1a1a}
+body.light-theme .game-desc{color:#666}
+body.light-theme .back-btn,body.light-theme .theme-toggle{border-color:rgba(0,0,0,0.2);color:#1a1a1a}
+body.light-theme .lb-table thead{border-bottom-color:rgba(0,0,0,0.2)}
+body.light-theme .lb-table tbody tr{border-bottom-color:rgba(0,0,0,0.05)}
+body.light-theme .lb-table tbody tr:hover{background:rgba(0,0,0,0.02)}
+
+/* Countdown Timer */
+.countdown-section{
+  margin:3rem 0;
+  text-align:center;
+  padding:2rem;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,46,99,0.2);
+  border-radius:4px;
+  max-width:600px;
+  width:100%;
+}
+.countdown-title{
+  font-family:'Orbitron',monospace;
+  font-size:1rem;
+  letter-spacing:3px;
+  color:#FF2E63;
+  margin-bottom:1.5rem;
+  text-transform:uppercase;
+}
+.countdown-display{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1rem;
+}
+.time-unit{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(0,245,255,0.2);
+  padding:1rem 1.5rem;
+  border-radius:4px;
+  min-width:80px;
+}
+.time-value{
+  font-family:'Orbitron',monospace;
+  font-size:2.5rem;
+  font-weight:900;
+  color:#08D9D6;
+  text-shadow:0 0 15px rgba(8,217,214,0.5);
+  line-height:1;
+}
+.time-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.65rem;
+  color:rgba(232,234,237,0.5);
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-top:0.5rem;
+}
+.time-sep{
+  font-family:'Orbitron',monospace;
+  font-size:2rem;
+  color:rgba(255,46,99,0.6);
+  animation:blink 1s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes flash{0%,100%{box-shadow:0 0 10px rgba(8,217,214,0.3)}50%{box-shadow:0 0 40px rgba(8,217,214,0.8)}}
+
+/* Games Section */
+.games-section{
+  margin:4rem 0;
+  max-width:1200px;
+  width:100%;
+}
+.games-title{
+  font-family:'Orbitron',monospace;
+  font-size:1.8rem;
+  letter-spacing:3px;
+  text-align:center;
+  margin-bottom:2rem;
+  text-transform:uppercase;
+}
+.games-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:1.5rem;
+}
+.game-card{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:2rem;
+  border-radius:4px;
+  cursor:pointer;
+  transition:all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+.game-card::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:2px;
+  background:linear-gradient(90deg,#FF2E63,#08D9D6);
+  transform:scaleX(0);
+  transition:transform 0.4s;
+}
+.game-card:hover{
+  transform:translateY(-8px);
+  border-color:rgba(8,217,214,0.4);
+  box-shadow:0 10px 40px rgba(0,0,0,0.3);
+}
+.game-card:hover::before{transform:scaleX(1)}
+.game-card.selected{
+  border-color:#08D9D6;
+  box-shadow:0 0 30px rgba(8,217,214,0.3);
+}
+.game-icon{
+  font-size:3rem;
+  margin-bottom:1rem;
+  display:block;
+  transition:transform 0.3s;
+}
+.game-card:hover .game-icon{transform:scale(1.2) rotate(-10deg)}
+.game-name{
+  font-family:'Orbitron',monospace;
+  font-size:1.1rem;
+  letter-spacing:2px;
+  margin-bottom:0.75rem;
+  text-transform:uppercase;
+}
+.game-desc{
+  color:rgba(232,234,237,0.6);
+  font-size:0.9rem;
+  line-height:1.6;
+  margin-bottom:1rem;
+}
+.game-difficulty{
+  display:inline-block;
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:2px;
+  padding:0.3rem 0.8rem;
+  border-radius:2px;
+  text-transform:uppercase;
+}
+.game-difficulty.easy{background:rgba(0,255,136,0.15);color:#00FF88;border:1px solid rgba(0,255,136,0.3)}
+.game-difficulty.medium{background:rgba(8,217,214,0.15);color:#08D9D6;border:1px solid rgba(8,217,214,0.3)}
+.game-difficulty.extreme{background:rgba(255,46,99,0.15);color:#FF2E63;border:1px solid rgba(255,46,99,0.3)}
+
+/* Quiz Section */
+.quiz-section{
+  margin:4rem 0;
+  max-width:700px;
+  width:100%;
+}
+.quiz-title{
+  font-family:'Orbitron',monospace;
+  font-size:1.5rem;
+  letter-spacing:3px;
+  text-align:center;
+  margin-bottom:0.5rem;
+  text-transform:uppercase;
+}
+.quiz-subtitle{
+  text-align:center;
+  color:rgba(232,234,237,0.5);
+  font-size:0.9rem;
+  margin-bottom:2rem;
+  letter-spacing:1px;
+}
+.quiz-container{
+  background:rgba(255,255,255,0.03);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:2rem;
+  border-radius:4px;
+}
+.quiz-question{
+  font-family:'Rajdhani',sans-serif;
+  font-size:1.2rem;
+  font-weight:600;
+  margin-bottom:1.5rem;
+  color:#E8EAED;
+  letter-spacing:1px;
+}
+.quiz-options{
+  display:grid;
+  gap:0.75rem;
+  margin-bottom:1rem;
+}
+.quiz-option{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.12);
+  color:#E8EAED;
+  padding:1rem;
+  font-family:'Rajdhani',sans-serif;
+  font-size:1rem;
+  font-weight:500;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all 0.3s;
+  text-align:left;
+}
+.quiz-option:hover{
+  background:rgba(8,217,214,0.1);
+  border-color:#08D9D6;
+  transform:translateX(5px);
+}
+.quiz-result{
+  margin:1rem 0;
+  font-family:'Rajdhani',sans-serif;
+  font-size:1rem;
+  font-weight:600;
+  text-align:center;
+}
+.quiz-score{
+  text-align:center;
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.9rem;
+  color:#08D9D6;
+  letter-spacing:2px;
+  margin-top:1rem;
+}
+
+/* Leaderboard Section */
+.leaderboard-section{
+  margin:4rem 0;
+  max-width:1000px;
+  width:100%;
+}
+.lb-title{
+  font-family:'Orbitron',monospace;
+  font-size:1.8rem;
+  letter-spacing:3px;
+  text-align:center;
+  margin-bottom:0.5rem;
+  text-transform:uppercase;
+}
+.lb-subtitle{
+  text-align:center;
+  color:rgba(232,234,237,0.5);
+  font-size:0.9rem;
+  margin-bottom:2rem;
+  letter-spacing:1px;
+}
+.lb-container{
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.08);
+  padding:1.5rem;
+  border-radius:4px;
+  overflow-x:auto;
+}
+.lb-table{
+  width:100%;
+  border-collapse:collapse;
+}
+.lb-table thead tr{
+  border-bottom:1px solid rgba(255,46,99,0.3);
+}
+.lb-table th{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.7rem;
+  letter-spacing:2px;
+  color:#FF2E63;
+  text-transform:uppercase;
+  padding:1rem;
+  text-align:left;
+}
+.lb-table tbody tr{
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  transition:background 0.3s;
+}
+.lb-table tbody tr:hover{
+  background:rgba(255,255,255,0.03);
+}
+.lb-table td{
+  padding:1rem;
+  font-size:0.9rem;
+}
+.rank-badge{
+  font-family:'Orbitron',monospace;
+  font-weight:700;
+  font-size:0.9rem;
+  padding:0.3rem 0.6rem;
+  border-radius:2px;
+  display:inline-block;
+}
+.rank-badge.gold{background:rgba(255,215,0,0.15);color:#FFD700}
+.rank-badge.silver{background:rgba(192,192,192,0.15);color:#C0C0C0}
+.rank-badge.bronze{background:rgba(205,127,50,0.15);color:#CD7F32}
+.player-name{
+  font-weight:600;
+  letter-spacing:1px;
+}
+.trial-name{
+  color:rgba(232,234,237,0.6);
+  font-size:0.85rem;
+}
+.score-display{
+  display:flex;
+  align-items:center;
+  gap:0.75rem;
+}
+.score-bar{
+  flex:1;
+  height:4px;
+  background:rgba(255,255,255,0.08);
+  border-radius:2px;
+  overflow:hidden;
+}
+.score-fill{
+  height:100%;
+  background:linear-gradient(90deg,#FF2E63,#08D9D6);
+  transition:width 0.8s ease;
+}
+.score-value{
+  font-family:'Share Tech Mono',monospace;
+  font-size:0.85rem;
+  min-width:60px;
+  text-align:right;
+}
+.status-alive{
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  padding:0.25rem 0.7rem;
+  border-radius:2px;
+  background:rgba(0,255,136,0.12);
+  color:#00FF88;
+  border:1px solid rgba(0,255,136,0.3);
+}
+.status-eliminated{
+  font-size:0.7rem;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  padding:0.25rem 0.7rem;
+  border-radius:2px;
+  background:rgba(255,59,59,0.12);
+  color:#FF3B3B;
+  border:1px solid rgba(255,59,59,0.3);
+}
+.simulate-btn{
+  display:block;
+  margin:2rem auto 0;
+  padding:0.9rem 2rem;
+  background:transparent;
+  color:#FF2E63;
+  border:1px solid #FF2E63;
+  font-family:'Orbitron',monospace;
+  font-weight:700;
+  font-size:0.75rem;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  cursor:pointer;
+  border-radius:2px;
+  transition:all 0.3s;
+}
+.simulate-btn:hover{
+  background:rgba(255,46,99,0.1);
+  box-shadow:0 0 25px rgba(255,46,99,0.3);
+}
+@keyframes rowFlash{
+  0%{background:rgba(255,46,99,0.2)}
+  100%{background:transparent}
+}
+
+/* Responsive */
+@media(max-width:768px){
+  .games-grid{grid-template-columns:1fr}
+  .countdown-display{flex-wrap:wrap;gap:0.5rem}
+  .time-unit{min-width:70px;padding:0.8rem 1rem}
+  .time-value{font-size:2rem}
+  .lb-container{padding:1rem;overflow-x:scroll}
+  .lb-table{font-size:0.85rem}
+  .lb-table th,.lb-table td{padding:0.75rem 0.5rem}
+}
+@media(max-width:600px){
+  .reg-container{padding:2rem 1.5rem}
+  .back-btn,.theme-toggle{top:1rem}
+  .back-btn{left:1rem;padding:0.5rem 1rem;font-size:0.6rem}
+  .theme-toggle{right:1rem;width:40px;height:40px;font-size:1.2rem}
+  .countdown-section{padding:1.5rem 1rem}
+  .time-unit{min-width:60px;padding:0.6rem 0.8rem}
+  .time-value{font-size:1.8rem}
+  .time-sep{font-size:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ INTRO ═══ -->
+<div id="intro-overlay">
+  <div class="intro-logo">NEXUS OS</div>
+  <div class="intro-sub">Productivity Survival System — v4.0</div>
+  <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+  <div class="intro-pct" id="introPct">INITIALIZING... 0%</div>
+</div>
+
+<!-- ═══ CUSTOM CURSOR ═══ -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- ═══ CANVASES ═══ -->
+<canvas id="bg-canvas"></canvas>
+<canvas id="post-canvas"></canvas>
+
+<!-- ═══ FX LAYERS ═══ -->
+<div id="vignette"></div>
+<div id="chromatic"></div>
+<div id="scanline"></div>
+
+<!-- ═══ ANIMATION SCENE ═══ -->
+<div id="animation-scene">
+  <div class="hero-content">
+    <div class="sys-tag"><span class="sys-tag-dot"></span>NEXUS PRODUCTIVITY SURVIVAL SYSTEM — SEASON 01</div>
+    <h1 class="hero-title">
+      <span class="t-line1"><span class="t-line1-inner">SURVIVE &amp;<br>DOMINATE</span></span>
+      <span class="t-line2">THE DIGITAL FRONTIER</span>
+    </h1>
+    <p class="hero-sub">The <em>next-generation</em> productivity OS — where your tasks fight back</p>
+    <div class="transition-msg">TRANSITIONING TO ARENA REGISTRATION...</div>
+  </div>
+</div>
+
+<!-- ═══ REGISTRATION PAGE ═══ -->
+<div id="registration-page">
+  <div class="grid-bg"></div>
+  <div class="orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  
+  <a href="#" class="back-btn" onclick="goBackToAnimation(); return false;">← BACK TO NEXUS</a>
+  
+  <div class="reg-content">
+    <div class="section-header">
+      <div class="section-label">// SURVIVAL ARENA 2026</div>
+      <h2 class="section-title">REGISTRATION</h2>
+      <div class="divider"></div>
+      <p class="section-sub">Your entry into the arena begins here.</p>
+    </div>
+    
+    <div class="reg-container">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div id="regForm">
+        <div class="form-group">
+          <input type="text" id="fname" placeholder=" " autocomplete="off">
+          <label for="fname">Full Name</label>
+          <div class="error-msg">Name must be at least 2 characters.</div>
+        </div>
+        <div class="form-group">
+          <input type="email" id="femail" placeholder=" " autocomplete="off">
+          <label for="femail">Email Address</label>
+          <div class="error-msg">Enter a valid email address.</div>
+        </div>
+        <div class="form-group">
+          <input type="number" id="fage" placeholder=" " min="13" max="99" autocomplete="off">
+          <label for="fage">Age</label>
+          <div class="error-msg">Age must be between 13 and 99.</div>
+        </div>
+        <div class="form-group">
+          <input type="text" id="fpid" placeholder=" " autocomplete="off">
+          <label for="fpid">Player ID (e.g. PLAYER-001)</label>
+          <div class="error-msg">Player ID must be at least 3 characters.</div>
+        </div>
+        <div class="form-group">
+          <select id="ftrial">
+            <option value="" disabled selected></option>
+            <option>Inferno Protocol</option>
+            <option>Depth Charge</option>
+            <option>Voltage Maze</option>
+            <option>Final Reckoning</option>
+          </select>
+          <label for="ftrial">Select Your Trial</label>
+          <div class="error-msg">Please select a trial.</div>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="fterms">
+          <label for="fterms">I accept the <a href="#">Arena Terms & Conditions</a></label>
+        </div>
+        <button class="form-submit" id="submitBtn" onclick="submitForm()">⚔ ENTER THE ARENA</button>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="success-icon">🏆</div>
+        <h3>WELCOME TO THE ARENA.</h3>
+        <p style="color:rgba(232,234,237,0.6);margin-top:1rem;letter-spacing:1px;">Your registration is confirmed. Prepare for battle.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INTRO ═══ -->
+<div id="intro-overlay">
+  <div class="intro-logo">NEXUS OS</div>
+  <div class="intro-sub">Productivity Survival System — v4.0</div>
+  <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+  <div class="intro-pct" id="introPct">INITIALIZING... 0%</div>
+</div>
+
+<!-- ═══ CUSTOM CURSOR ═══ -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- ═══ CANVASES ═══ -->
+<canvas id="bg-canvas"></canvas>
+<canvas id="post-canvas"></canvas>
+
+<!-- ═══ FX LAYERS ═══ -->
+<div id="vignette"></div>
+<div id="chromatic"></div>
+<div id="scanline"></div>
+
+<!-- ═══ ANIMATION SCENE ═══ -->
+<div id="animation-scene">
+  <div class="hero-content">
+    <div class="sys-tag"><span class="sys-tag-dot"></span>NEXUS PRODUCTIVITY SURVIVAL SYSTEM — SEASON 01</div>
+    <h1 class="hero-title">
+      <span class="t-line1"><span class="t-line1-inner">SURVIVE &amp;<br>DOMINATE</span></span>
+      <span class="t-line2">THE DIGITAL FRONTIER</span>
+    </h1>
+    <p class="hero-sub">The <em>next-generation</em> productivity OS — where your tasks fight back</p>
+    <div class="transition-msg">Entering Survival Arena in <span id="countdown">5</span>...</div>
+  </div>
+</div>
+
+<!-- ═══ REGISTRATION PAGE ═══ -->
+<div id="registration-page">
+  <div class="grid-bg"></div>
+  <div class="orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  
+  <a href="#" class="back-btn" onclick="goBackToAnimation(event)">← Back to Animation</a>
+  
+  <div class="reg-content">
+    <div class="section-header">
+      <div class="section-label">// SURVIVAL ARENA 2026</div>
+      <h2 class="section-title">REGISTRATION</h2>
+      <div class="divider"></div>
+      <p class="section-sub">Your entry into the arena begins here.</p>
+    </div>
+    
+    <div class="reg-container">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div id="regForm">
+        <div class="form-group">
+          <input type="text" id="fname" placeholder=" " autocomplete="off">
+          <label for="fname">Full Name</label>
+          <div class="error-msg">Name must be at least 2 characters.</div>
+        </div>
+        <div class="form-group">
+          <input type="email" id="femail" placeholder=" " autocomplete="off">
+          <label for="femail">Email Address</label>
+          <div class="error-msg">Enter a valid email address.</div>
+        </div>
+        <div class="form-group">
+          <input type="number" id="fage" placeholder=" " min="13" max="99" autocomplete="off">
+          <label for="fage">Age</label>
+          <div class="error-msg">Age must be between 13 and 99.</div>
+        </div>
+        <div class="form-group">
+          <input type="text" id="fpid" placeholder=" " autocomplete="off">
+          <label for="fpid">Player ID (e.g. PLAYER-001)</label>
+          <div class="error-msg">Player ID must be at least 3 characters.</div>
+        </div>
+        <div class="form-group">
+          <select id="ftrial">
+            <option value="" disabled selected></option>
+            <option>Inferno Protocol</option>
+            <option>Depth Charge</option>
+            <option>Voltage Maze</option>
+            <option>Final Reckoning</option>
+          </select>
+          <label for="ftrial">Select Your Trial</label>
+          <div class="error-msg">Please select a trial.</div>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="fterms">
+          <label for="fterms">I accept the <a href="#">Arena Terms & Conditions</a></label>
+        </div>
+        <button class="form-submit" id="submitBtn" onclick="submitForm()">⚔ ENTER THE ARENA</button>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="success-icon">🏆</div>
+        <h3>WELCOME TO THE ARENA.</h3>
+        <p style="color:rgba(232,234,237,0.6);margin-top:1rem;letter-spacing:1px;">Your registration is confirmed. Prepare for battle.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js r128 + GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const rand=(lo,hi)=>lo+Math.random()*(hi-lo);
+const W=()=>window.innerWidth, H=()=>window.innerHeight;
+
+// ════════════════════════════════════════════════════
+// CURSOR SYSTEM
+// ════════════════════════════════════════════════════
+const curRing=document.getElementById('cursor-ring');
+const curDot=document.getElementById('cursor-dot');
+let curX=W()/2,curY=H()/2,ringX=W()/2,ringY=H()/2;
+
+window.addEventListener('mousemove',e=>{
+  curX=e.clientX;curY=e.clientY;
+  curDot.style.left=curX+'px';curDot.style.top=curY+'px';
+  const tr=document.createElement('div');
+  tr.className='cursor-trail';
+  const sc=Math.random()*.8+.2;
+  tr.style.cssText=`left:${curX}px;top:${curY}px;width:${4*sc}px;height:${4*sc}px;opacity:${sc*.6};background:${Math.random()>.5?'var(--cyan)':'var(--purple)'}`;
+  document.body.appendChild(tr);
+  setTimeout(()=>tr.remove(),500);
+});
+
+document.querySelectorAll('a,button,.form-submit').forEach(el=>{
+  el.addEventListener('mouseenter',()=>curRing.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>curRing.classList.remove('hover'));
+});
+
+function updateCursor(){
+  ringX=lerp(ringX,curX,.12);ringY=lerp(ringY,curY,.12);
+  curRing.style.left=ringX+'px';curRing.style.top=ringY+'px';
+  requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+// Mouse tracking
+const mouse={x:0,y:0,px:0,py:0};
+window.addEventListener('mousemove',e=>{
+  mouse.x=(e.clientX/W()-.5)*2;
+  mouse.y=(e.clientY/H()-.5)*2;
+});
+
+// ════════════════════════════════════════════════════
+// THREE.JS SCENE
+// ════════════════════════════════════════════════════
+const canvas=document.getElementById('bg-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W(),H());
+renderer.setClearColor(0x020510,1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x020510,.018);
+
+const camera=new THREE.PerspectiveCamera(58,W()/H(),.1,300);
+camera.position.set(0,2.5,14);
+const camT={x:0,y:2.5,z:14},camC={x:0,y:2.5,z:14};
+
+// Lights
+scene.add(new THREE.AmbientLight(0x05081a,1.2));
+const lp=new THREE.PointLight(0x7B2FF7,4,30);lp.position.set(-7,5,-2);scene.add(lp);
+const lc=new THREE.PointLight(0x00F5FF,3,25);lc.position.set(7,3,3);scene.add(lc);
+const lpk=new THREE.PointLight(0xFF2E9F,2.5,20);lpk.position.set(0,-2,6);scene.add(lpk);
+
+// Grid floor
+const gridMat=new THREE.ShaderMaterial({
+  uniforms:{uT:{value:0},uC1:{value:new THREE.Color(0x00F5FF)},uC2:{value:new THREE.Color(0x7B2FF7)}},
+  vertexShader:`varying vec2 vUv;varying vec3 vWP;void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.);vWP=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`
+    uniform float uT;uniform vec3 uC1,uC2;
+    varying vec2 vUv;varying vec3 vWP;
+    float grid(vec2 p,float s){vec2 pp=fract(p/s)-.5;return 1.-smoothstep(0.,.045,min(abs(pp.x),abs(pp.y)));}
+    void main(){
+      vec2 gp=vec2(vWP.x,vWP.z+uT*4.);
+      float g1=grid(gp,1.)*.75;float g2=grid(gp,5.)*.5;
+      float g=max(g1,g2);
+      float dist=length(vec2(vWP.x,vWP.z));
+      float fade=1.-smoothstep(8.,45.,dist);
+      vec3 col=mix(uC1,uC2,0.5);
+      gl_FragColor=vec4(col*g,g*fade*.9);
+    }`,
+  transparent:true,side:THREE.DoubleSide,depthWrite:false
+});
+const gMesh=new THREE.Mesh(new THREE.PlaneGeometry(100,100,100,100),gridMat);
+gMesh.rotation.x=-Math.PI/2;gMesh.position.y=-3;scene.add(gMesh);
+
+// Particles
+function mkParticles(N,spread,sz,col,speed){
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(N*3),vel=new Float32Array(N*3),szs=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*spread;pos[i*3+1]=(Math.random()-.5)*spread*.5+2;pos[i*3+2]=(Math.random()-.5)*spread-10;
+    vel[i*3]=(Math.random()-.5)*.007*speed;vel[i*3+1]=(Math.random()-.5)*.004*speed;vel[i*3+2]=(Math.random()*.012+.003)*speed;
+    szs[i]=Math.random()*sz+sz*.4;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('velocity',new THREE.BufferAttribute(vel,3));
+  geo.setAttribute('size',new THREE.BufferAttribute(szs,1));
+  const mat=new THREE.ShaderMaterial({
+    uniforms:{uCol:{value:new THREE.Color(col)},uT:{value:0}},
+    vertexShader:`attribute float size;attribute vec3 velocity;uniform float uT;
+    void main(){vec3 p=position;p.x+=velocity.x*uT*80.;p.y+=sin(uT*velocity.y*80.+position.x*2.)*.35;p.z+=velocity.z*uT*40.;p.z=mod(p.z+25.,50.)-25.;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=size*(280./-mv.z);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 uCol;void main(){float d=distance(gl_PointCoord,vec2(.5));if(d>.5)discard;float a=(1.-d*2.)*.9;gl_FragColor=vec4(uCol,a);}`,
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+  });
+  const p=new THREE.Points(geo,mat);scene.add(p);return{p,mat};
+}
+const P1=mkParticles(800,55,.09,0x00F5FF,1.0);
+const P2=mkParticles(400,45,.14,0x7B2FF7,.75);
+const P3=mkParticles(200,35,.07,0xFF2E9F,1.3);
+
+// ════════════════════════════════════════════════════
+// ANIMATION LOOP
+// ════════════════════════════════════════════════════
+const clock=new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+
+  // Camera
+  mouse.px=lerp(mouse.px,mouse.x,.06);mouse.py=lerp(mouse.py,mouse.y,.06);
+  camT.x=mouse.px*-1.8;camT.y=2.5+mouse.py*-.9;camT.z=14-t*.04;
+  camC.x=lerp(camC.x,camT.x,.04);camC.y=lerp(camC.y,camT.y,.04);camC.z=lerp(camC.z,camT.z,.015);
+  camera.position.set(camC.x,camC.y,camC.z);camera.lookAt(camC.x*.12,0,0);
+
+  // Grid
+  gridMat.uniforms.uT.value=t;
+
+  // Lights orbit
+  lp.position.x=Math.sin(t*.28)*9;lp.position.z=Math.cos(t*.28)*6;
+  lc.position.x=Math.cos(t*.35)*8;lc.position.z=Math.sin(t*.35)*7;
+  lpk.position.x=Math.sin(t*.45+1)*5;lpk.position.y=Math.cos(t*.3)*3-1;
+
+  // Particles
+  P1.mat.uniforms.uT.value=t;
+  P2.mat.uniforms.uT.value=t;
+  P3.mat.uniforms.uT.value=t;
+
+  renderer.render(scene,camera);
+}
+animate();
+
+// ════════════════════════════════════════════════════
+// RESIZE
+// ════════════════════════════════════════════════════
+window.addEventListener('resize',()=>{
+  camera.aspect=W()/H();camera.updateProjectionMatrix();
+  renderer.setSize(W(),H());
+});
+
+// ════════════════════════════════════════════════════
+// INTRO SEQUENCE
+// ════════════════════════════════════════════════════
+const intro=document.getElementById('intro-overlay');
+const introPct=document.getElementById('introPct');
+let pct=0;
+const pctTimer=setInterval(()=>{
+  pct+=Math.random()*8+2;if(pct>=100){pct=100;clearInterval(pctTimer);}
+  const labels=['INITIALIZING...','LOADING KERNEL...','QUANTUM SYNC...','NEURAL LINK...','BOOT COMPLETE'];
+  introPct.textContent=labels[Math.floor(pct/25)]||labels[4];
+  if(pct<100) introPct.textContent+=' '+Math.floor(pct)+'%';
+},120);
+
+setTimeout(()=>{
+  intro.classList.add('fade');
+  setTimeout(()=>intro.remove(),1300);
+  // Start countdown after intro
+  startTransitionCountdown();
+},3000);
+
+// ════════════════════════════════════════════════════
+// TRANSITION TO REGISTRATION
+// ════════════════════════════════════════════════════
+function startTransitionCountdown(){
+  let count=5;
+  const countEl=document.getElementById('countdown');
+  const interval=setInterval(()=>{
+    count--;
+    countEl.textContent=count;
+    if(count<=0){
+      clearInterval(interval);
+      transitionToRegistration();
+    }
+  },1000);
+}
+
+function transitionToRegistration(){
+  const animScene=document.getElementById('animation-scene');
+  const regPage=document.getElementById('registration-page');
+  
+  animScene.classList.add('hidden');
+  setTimeout(()=>{
+    regPage.classList.add('visible');
+  },500);
+}
+
+function goBackToAnimation(e){
+  e.preventDefault();
+  const animScene=document.getElementById('animation-scene');
+  const regPage=document.getElementById('registration-page');
+  
+  regPage.classList.remove('visible');
+  setTimeout(()=>{
+    animScene.classList.remove('hidden');
+    startTransitionCountdown();
+  },500);
+}
+
+// ════════════════════════════════════════════════════
+// FORM HANDLING
+// ════════════════════════════════════════════════════
+const formFields = ['fname','femail','fage','fpid','ftrial'];
+
+function updateProgress() {
+  let filled = 0;
+  formFields.forEach(id => { if (document.getElementById(id)?.value?.trim()) filled++; });
+  const terms = document.getElementById('fterms').checked ? 1 : 0;
+  const pct = Math.round(((filled + terms) / (formFields.length + 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+formFields.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateProgress);
+});
+document.getElementById('fterms').addEventListener('change', updateProgress);
+
+document.getElementById('ftrial').addEventListener('change', function() {
+  this.classList.add('has-value');
+  updateProgress();
+});
+
+function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+function setError(id, show) {
+  const g = document.getElementById(id).closest('.form-group');
+  g.classList.toggle('error', show);
+  if (show) { g.classList.remove('error'); void g.offsetWidth; g.classList.add('error'); }
+  return !show;
+}
+
+function submitForm() {
+  const name = document.getElementById('fname').value.trim();
+  const email = document.getElementById('femail').value.trim();
+  const age = parseInt(document.getElementById('fage').value);
+  const pid = document.getElementById('fpid').value.trim();
+  const trial = document.getElementById('ftrial').value;
+  const terms = document.getElementById('fterms').checked;
+
+  let valid = true;
+  valid = setError('fname', name.length < 2) && valid;
+  valid = setError('femail', !validateEmail(email)) && valid;
+  valid = setError('fage', isNaN(age) || age < 13 || age > 99) && valid;
+  valid = setError('fpid', pid.length < 3) && valid;
+  valid = setError('ftrial', !trial) && valid;
+
+  if (!valid) return;
+  if (!terms) { alert('Please accept the terms to enter the arena.'); return; }
+
+  document.getElementById('progressFill').style.width = '100%';
+  setTimeout(() => {
+    document.getElementById('regForm').style.display = 'none';
+    const s = document.getElementById('successMsg');
+    s.style.display = 'block';
+    s.style.animation = 'fadeUp 0.6s ease forwards';
+  }, 400);
+}
+</script>
+</body>
+</html>
+
+<!-- ═══ INTRO ═══ -->
+<div id="intro-overlay">
+  <div class="intro-logo">NEXUS OS</div>
+  <div class="intro-sub">Survival Arena System — v2026</div>
+  <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+  <div class="intro-pct" id="introPct">INITIALIZING... 0%</div>
+</div>
+
+<!-- ═══ CUSTOM CURSOR ═══ -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- ═══ CANVASES ═══ -->
+<canvas id="bg-canvas"></canvas>
+<canvas id="post-canvas"></canvas>
+
+<!-- ═══ FX LAYERS ═══ -->
+<div id="vignette"></div>
+<div id="chromatic"></div>
+<div id="scanline"></div>
+
+<!-- ═══ ANIMATION SCENE ═══ -->
+<div id="animation-scene">
+  <div class="hero-content">
+    <div class="sys-tag"><span class="sys-tag-dot"></span>NEXUS SURVIVAL ARENA — SEASON 2026</div>
+    <h1 class="hero-title" id="heroTitle">
+      <span class="t-line1"><span class="t-line1-inner">SURVIVE &amp;<br>DOMINATE</span></span>
+      <span class="t-line2">THE DIGITAL FRONTIER</span>
+    </h1>
+    <p class="hero-sub">The <em>ultimate</em> survival challenge — where only one remains</p>
+    <div class="transition-msg">Entering Arena Registration...</div>
+  </div>
+</div>
+
+<!-- ═══ REGISTRATION PAGE ═══ -->
+<div id="registration-page">
+  <div class="grid-bg"></div>
+  <div class="orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  
+  <a href="#" class="back-btn" onclick="goBackToAnimation(event)">← Back to Animation</a>
+  
+  <div class="reg-content">
+    <div class="section-header">
+      <div class="section-label">// ARENA REGISTRATION</div>
+      <h2 class="section-title">ENTER THE ARENA</h2>
+      <div class="divider"></div>
+      <p class="section-sub">Your survival journey begins here.</p>
+    </div>
+    
+    <div class="reg-container">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+      <div id="regForm">
+        <div class="form-group">
+          <input type="text" id="fname" placeholder=" " autocomplete="off">
+          <label for="fname">Full Name</label>
+          <div class="error-msg">Name must be at least 2 characters.</div>
+        </div>
+        <div class="form-group">
+          <input type="email" id="femail" placeholder=" " autocomplete="off">
+          <label for="femail">Email Address</label>
+          <div class="error-msg">Enter a valid email address.</div>
+        </div>
+        <div class="form-group">
+          <input type="number" id="fage" placeholder=" " min="13" max="99" autocomplete="off">
+          <label for="fage">Age</label>
+          <div class="error-msg">Age must be between 13 and 99.</div>
+        </div>
+        <div class="form-group">
+          <input type="text" id="fpid" placeholder=" " autocomplete="off">
+          <label for="fpid">Player ID (e.g. WARRIOR-2026)</label>
+          <div class="error-msg">Player ID must be at least 3 characters.</div>
+        </div>
+        <div class="form-group">
+          <select id="ftrial">
+            <option value="" disabled selected></option>
+            <option>Inferno Protocol</option>
+            <option>Depth Charge</option>
+            <option>Voltage Maze</option>
+            <option>Final Reckoning</option>
+          </select>
+          <label for="ftrial">Select Your Trial</label>
+          <div class="error-msg">Please select a trial.</div>
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="fterms">
+          <label for="fterms">I accept the <a href="#">Arena Terms & Conditions</a></label>
+        </div>
+        <button class="form-submit" id="submitBtn" onclick="submitForm()">⚔ ENTER THE ARENA</button>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="success-icon">🏆</div>
+        <h3>WELCOME TO THE ARENA.</h3>
+        <p style="color:rgba(232,234,237,0.6);margin-top:1rem;letter-spacing:1px;">Your registration is confirmed. Prepare for battle.</p>
+        <p style="color:#08D9D6;margin-top:1.5rem;font-size:0.85rem;letter-spacing:2px;">
+          <a href="survival-arena-2026.html" style="color:#FF2E63;text-decoration:underline;cursor:pointer;">View Full Arena →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js r128 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(lo,hi)=>lo+Math.random()*(hi-lo);
+const W=()=>window.innerWidth, H=()=>window.innerHeight;
+
+// ════════════════════════════════════════════════════
+// CURSOR SYSTEM
+// ════════════════════════════════════════════════════
+const curRing=document.getElementById('cursor-ring');
+const curDot=document.getElementById('cursor-dot');
+let curX=W()/2,curY=H()/2,ringX=W()/2,ringY=H()/2;
+
+window.addEventListener('mousemove',e=>{
+  curX=e.clientX;curY=e.clientY;
+  curDot.style.left=curX+'px';curDot.style.top=curY+'px';
+  // Trail
+  if(Math.random()>.7){
+    const tr=document.createElement('div');
+    tr.className='cursor-trail';
+    const sc=Math.random()*.8+.2;
+    tr.style.cssText=`left:${curX}px;top:${curY}px;width:${4*sc}px;height:${4*sc}px;opacity:${sc*.6};background:${Math.random()>.5?'var(--cyan)':'var(--purple)'}`;
+    document.body.appendChild(tr);
+    setTimeout(()=>tr.remove(),500);
+  }
+});
+
+document.querySelectorAll('a,button,.form-submit,input,select').forEach(el=>{
+  el.addEventListener('mouseenter',()=>curRing.classList.add('hover'));
+  el.addEventListener('mouseleave',()=>curRing.classList.remove('hover'));
+});
+
+function updateCursor(){
+  ringX=lerp(ringX,curX,.12);ringY=lerp(ringY,curY,.12);
+  curRing.style.left=ringX+'px';curRing.style.top=ringY+'px';
+  requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+// Mouse tracking
+const mouse={x:0,y:0,px:0,py:0};
+window.addEventListener('mousemove',e=>{
+  mouse.x=(e.clientX/W()-.5)*2;
+  mouse.y=(e.clientY/H()-.5)*2;
+});
+
+// ════════════════════════════════════════════════════
+// THREE.JS SCENE
+// ════════════════════════════════════════════════════
+const canvas=document.getElementById('bg-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(W(),H());
+renderer.setClearColor(0x020510,1);
+
+const scene=new THREE.Scene();
+scene.fog=new THREE.FogExp2(0x020510,.018);
+
+// Camera
+const camera=new THREE.PerspectiveCamera(58,W()/H(),.1,300);
+camera.position.set(0,2.5,14);
+const camT={x:0,y:2.5,z:14},camC={x:0,y:2.5,z:14};
+
+// Lights
+scene.add(new THREE.AmbientLight(0x05081a,1.2));
+const lp=new THREE.PointLight(0x7B2FF7,4,30);lp.position.set(-7,5,-2);scene.add(lp);
+const lc=new THREE.PointLight(0x00F5FF,3,25);lc.position.set(7,3,3);scene.add(lc);
+const lpk=new THREE.PointLight(0xFF2E9F,2.5,20);lpk.position.set(0,-2,6);scene.add(lpk);
+
+// Grid Floor
+const gridMat=new THREE.ShaderMaterial({
+  uniforms:{uT:{value:0},uC1:{value:new THREE.Color(0x00F5FF)},uC2:{value:new THREE.Color(0x7B2FF7)}},
+  vertexShader:`varying vec2 vUv;varying vec3 vWP;void main(){vUv=uv;vec4 wp=modelMatrix*vec4(position,1.);vWP=wp.xyz;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+  fragmentShader:`
+    uniform float uT;uniform vec3 uC1,uC2;
+    varying vec2 vUv;varying vec3 vWP;
+    float grid(vec2 p,float s){vec2 pp=fract(p/s)-.5;return 1.-smoothstep(0.,.045,min(abs(pp.x),abs(pp.y)));}
+    void main(){
+      vec2 gp=vec2(vWP.x,vWP.z+uT*4.);
+      float g1=grid(gp,1.)*.75;float g2=grid(gp,5.)*.5;
+      float g=max(g1,g2);
+      float dist=length(vec2(vWP.x,vWP.z));
+      float fade=1.-smoothstep(8.,45.,dist);
+      float t1=sin(vWP.x*.15+uT*.6)*.5+.5;
+      vec3 col=mix(uC1,uC2,t1);
+      gl_FragColor=vec4(col*g,g*fade*.9);
+    }`,
+  transparent:true,side:THREE.DoubleSide,depthWrite:false
+});
+const gMesh=new THREE.Mesh(new THREE.PlaneGeometry(100,100,100,100),gridMat);
+gMesh.rotation.x=-Math.PI/2;gMesh.position.y=-3;scene.add(gMesh);
+
+// Particles
+function mkParticles(N,spread,sz,col,speed){
+  const geo=new THREE.BufferGeometry();
+  const pos=new Float32Array(N*3),vel=new Float32Array(N*3),szs=new Float32Array(N);
+  for(let i=0;i<N;i++){
+    pos[i*3]=(Math.random()-.5)*spread;pos[i*3+1]=(Math.random()-.5)*spread*.5+2;pos[i*3+2]=(Math.random()-.5)*spread-10;
+    vel[i*3]=(Math.random()-.5)*.007*speed;vel[i*3+1]=(Math.random()-.5)*.004*speed;vel[i*3+2]=(Math.random()*.012+.003)*speed;
+    szs[i]=Math.random()*sz+sz*.4;
+  }
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('velocity',new THREE.BufferAttribute(vel,3));
+  geo.setAttribute('size',new THREE.BufferAttribute(szs,1));
+  const mat=new THREE.ShaderMaterial({
+    uniforms:{uCol:{value:new THREE.Color(col)},uT:{value:0}},
+    vertexShader:`attribute float size;attribute vec3 velocity;uniform float uT;
+    void main(){vec3 p=position;p.x+=velocity.x*uT*80.;p.y+=sin(uT*velocity.y*80.+position.x*2.)*.35;p.z+=velocity.z*uT*40.;p.z=mod(p.z+25.,50.)-25.;
+    vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=size*(280./-mv.z);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 uCol;void main(){float d=distance(gl_PointCoord,vec2(.5));if(d>.5)discard;float a=(1.-d*2.)*.9;gl_FragColor=vec4(uCol,a);}`,
+    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+  });
+  const p=new THREE.Points(geo,mat);scene.add(p);return{p,mat};
+}
+const P1=mkParticles(800,55,.09,0x00F5FF,1.0);
+const P2=mkParticles(400,45,.14,0x7B2FF7,.75);
+const P3=mkParticles(200,35,.07,0xFF2E9F,1.3);
+
+// Post-process canvas
+const postCanvas=document.getElementById('post-canvas');
+const postCtx=postCanvas.getContext('2d');
+postCanvas.width=W();postCanvas.height=H();
+
+// ════════════════════════════════════════════════════
+// ANIMATION LOOP
+// ════════════════════════════════════════════════════
+const clock=new THREE.Clock();
+
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+
+  // Camera
+  mouse.px=lerp(mouse.px,mouse.x,.06);mouse.py=lerp(mouse.py,mouse.y,.06);
+  camT.x=mouse.px*-1.8;camT.y=2.5+mouse.py*-.9;camT.z=14-t*.04;
+  camC.x=lerp(camC.x,camT.x,.04);camC.y=lerp(camC.y,camT.y,.04);camC.z=lerp(camC.z,camT.z,.015);
+  camera.position.set(camC.x,camC.y,camC.z);camera.lookAt(camC.x*.12,0,0);
+
+  // Grid
+  gridMat.uniforms.uT.value=t;
+
+  // Lights orbit
+  lp.position.x=Math.sin(t*.28)*9;lp.position.z=Math.cos(t*.28)*6;
+  lc.position.x=Math.cos(t*.35)*8;lc.position.z=Math.sin(t*.35)*7;
+  lpk.position.x=Math.sin(t*.45+1)*5;lpk.position.y=Math.cos(t*.3)*3-1;
+
+  // Particles
+  P1.mat.uniforms.uT.value=t;P2.mat.uniforms.uT.value=t;P3.mat.uniforms.uT.value=t;
+
+  renderer.render(scene,camera);
+}
+animate();
+
+// ════════════════════════════════════════════════════
+// RESIZE
+// ════════════════════════════════════════════════════
+window.addEventListener('resize',()=>{
+  camera.aspect=W()/H();camera.updateProjectionMatrix();
+  renderer.setSize(W(),H());
+  postCanvas.width=W();postCanvas.height=H();
+});
+
+// ════════════════════════════════════════════════════
+// INTRO SEQUENCE (FASTER - 4 seconds)
+// ════════════════════════════════════════════════════
+const intro=document.getElementById('intro-overlay');
+const introPct=document.getElementById('introPct');
+let pct=0;
+const pctTimer=setInterval(()=>{
+  pct+=Math.random()*12+8;
+  if(pct>=100){pct=100;clearInterval(pctTimer);}
+  const labels=['INITIALIZING...','LOADING KERNEL...','QUANTUM SYNC...','BOOT COMPLETE'];
+  introPct.textContent=labels[Math.floor(pct/33)]||labels[3]+' '+Math.floor(pct)+'%';
+  introPct.textContent+=pct<100?' '+Math.floor(pct)+'%':'';
+},80);
+
+// Fade intro after 4 seconds
+setTimeout(()=>{
+  intro.classList.add('fade');
+  setTimeout(()=>intro.remove(),1300);
+},4000);
+
+// ════════════════════════════════════════════════════
+// TRANSITION TO REGISTRATION (FASTER - 6 seconds total)
+// ════════════════════════════════════════════════════
+setTimeout(()=>{
+  const animScene=document.getElementById('animation-scene');
+  const regPage=document.getElementById('registration-page');
+  
+  animScene.classList.add('hidden');
+  setTimeout(()=>{
+    regPage.classList.add('visible');
+  },1000);
+},6000);
+
+// ════════════════════════════════════════════════════
+// REGISTRATION FORM
+// ════════════════════════════════════════════════════
+const formFields = ['fname','femail','fage','fpid','ftrial'];
+
+function updateProgress() {
+  let filled = 0;
+  formFields.forEach(id => { if (document.getElementById(id)?.value?.trim()) filled++; });
+  const terms = document.getElementById('fterms').checked ? 1 : 0;
+  const pct = Math.round(((filled + terms) / (formFields.length + 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+formFields.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateProgress);
+});
+document.getElementById('fterms').addEventListener('change', updateProgress);
+
+document.getElementById('ftrial').addEventListener('change', function() {
+  this.classList.add('has-value');
+  updateProgress();
+});
+
+function validateEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+function setError(id, show) {
+  const g = document.getElementById(id).closest('.form-group');
+  g.classList.toggle('error', show);
+  if (show) { g.classList.remove('error'); void g.offsetWidth; g.classList.add('error'); }
+  return !show;
+}
+
+function submitForm() {
+  const name = document.getElementById('fname').value.trim();
+  const email = document.getElementById('femail').value.trim();
+  const age = parseInt(document.getElementById('fage').value);
+  const pid = document.getElementById('fpid').value.trim();
+  const trial = document.getElementById('ftrial').value;
+  const terms = document.getElementById('fterms').checked;
+
+  let valid = true;
+  valid = setError('fname', name.length < 2) && valid;
+  valid = setError('femail', !validateEmail(email)) && valid;
+  valid = setError('fage', isNaN(age) || age < 13 || age > 99) && valid;
+  valid = setError('fpid', pid.length < 3) && valid;
+  valid = setError('ftrial', !trial) && valid;
+
+  if (!valid) return;
+  if (!terms) { alert('Please accept the terms to enter the arena.'); return; }
+
+  document.getElementById('progressFill').style.width = '100%';
+  setTimeout(() => {
+    document.getElementById('regForm').style.display = 'none';
+    const s = document.getElementById('successMsg');
+    s.style.display = 'block';
+    s.style.animation = 'fadeUpIn 0.6s ease forwards';
+  }, 400);
+}
+
+function goBackToAnimation(e) {
+  e.preventDefault();
+  const animScene=document.getElementById('animation-scene');
+  const regPage=document.getElementById('registration-page');
+  
+  regPage.classList.remove('visible');
+  setTimeout(()=>{
+    animScene.classList.remove('hidden');
+  },500);
+}
+
+// ════════════════════════════════════════════════════
+// PAGE LOAD
+// ════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.style.opacity = '0';
+  document.body.style.transition = 'opacity 0.5s ease';
+  setTimeout(() => document.body.style.opacity = '1', 50);
+});
+</script>
+</body>
+</html>
+
+<!-- ═══ INTRO ═══ -->
+<div id="intro-overlay">
+  <div class="intro-logo">NEXUS OS</div>
+  <div class="intro-sub">Productivity Survival System — v4.0</div>
+  <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+  <div class="intro-pct" id="introPct">INITIALIZING... 0%</div>
+</div>
+
+<!-- ═══ CUSTOM CURSOR ═══ -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- ═══ CANVASES ═══ -->
+<canvas id="bg-canvas"></canvas>
+<canvas id="post-canvas"></canvas>
+
+<!-- ═══ FX LAYERS ═══ -->
+<div id="vignette"></div>
+<div id="chromatic"></div>
+<div id="scanline"></div>
+
+<!-- ═══ ANIMATION SCENE ═══ -->
+<div id="animation-scene">
+  <div class="hero-content">
+    <div class="sys-tag"><span class="sys-tag-dot"></span>NEXUS PRODUCTIVITY SURVIVAL SYSTEM — SEASON 01</div>
+    <h1 class="hero-title">
+      <span class="t-line1"><span class="t-line1-inner">SURVIVE &amp;<br>DOMINATE</span></span>
+      <span class="t-line2">THE DIGITAL FRONTIER</span>
+    </h1>
+    <p class="hero-sub">The <em>next-generation</em> productivity OS — where your tasks fight back</p>
+    <div class="transition-msg">Transitioning to Arena Registration...</div>
+  </div>
+</div>
+
+<!-- ═══ REGISTRATION PAGE ═══ -->
+<div id="registration-page">
+  <div class="grid-bg"></div>
+  <div class="orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Theme Toggle Button -->
+  <button class="back-btn" id="themeToggle" style="left:auto;right:2rem">
+    <span id="themeIcon">🌙</span> <span id="themeText">DARK</span>
+  </button>
+
+  <div class="reg-content">
+    <div class="section-header">
+      <div class="section-label">// SURVIVAL ARENA 2026</div>
+      <h2 class="section-title">REGISTRATION</h2>
+      <div class="divider"></div>
+      <p class="section-sub">Your entry into the arena begins here.</p>
+      
+      <!-- Countdown Timer -->
+      <div style="margin-top:2rem;font-family:'Share Tech Mono',monospace;font-size:0.85rem;color:#08D9D6;letter-spacing:3px">
+        <div style="margin-bottom:0.5rem;color:rgba(232,234,237,0.6);font-size:0.7rem">REGISTRATION CLOSES IN:</div>
+        <div style="font-size:2rem;font-weight:700;color:#FF2E63;text-shadow:0 0 20px rgba(255,46,99,0.5)">
+          <span id="countdownTimer">05:00</span>
+        </div>
+      </div>
+    </div>
+
+<!-- ═══ INTRO ═══ -->
+<div id="intro-overlay">
+  <div class="intro-logo">NEXUS OS</div>
+  <div class="intro-sub">Survival Arena System — Initializing</div>
+  <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+  <div class="intro-pct" id="introPct">LOADING... 0%</div>
+</div>
+
+<!-- ═══ CUSTOM CURSOR ═══ -->
+<div id="cursor-ring"></div>
+<div id="cursor-dot"></div>
+
+<!-- ═══ CANVASES ═══ -->
+<canvas id="bg-canvas"></canvas>
+<canvas id="post-canvas"></canvas>
+
+<!-- ═══ FX LAYERS ═══ -->
+<div id="vignette"></div>
+<div id="chromatic"></div>
+<div id="scanline"></div>
+
+<!-- ═══ ANIMATION SCENE ═══ -->
+<div id="animation-scene">
+  <div class="hero-content">
+    <div class="sys-tag"><span class="sys-tag-dot"></span>SURVIVAL ARENA 2026 — ELITE EDITION</div>
+    <h1 class="hero-title">
+      <span class="t-line1"><span class="t-line1-inner">SURVIVE &amp;<br>DOMINATE</span></span>
+      <span class="t-line2">THE ULTIMATE CHALLENGE</span>
+    </h1>
+    <p class="hero-sub">Only <em>one</em> will emerge victorious</p>
+    <div class="transition-msg">⚡ Transitioning to Arena Registration...</div>
+  </div>
+</div>
+
+<!-- ═══ REGISTRATION PAGE ═══ -->
+<div id="registration-page">
+  <div class="grid-bg"></div>
+  <div class="orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" id="themeToggle" title="Toggle Theme">
+    <span class="theme-icon">🌙</span>
+  </button>
+
+  <!-- Back Button -->
+  <a href="nexus-advanced.html" class="back-btn">← BACK TO NEXUS</a>
+
+  <div class="reg-content">
+    <!-- Hero Section -->
+    <div class="section-header">
+      <div class="section-label">// SURVIVAL ARENA 2026</div>
+      <h2 class="section-title">ENTER THE ARENA</h2>
+      <div class="divider"></div>
+      <p class="section-sub">Register now and prove your worth in the ultimate survival challenge</p>
+    </div>
+
+    <!-- Countdown Timer Section -->
+    <div class="countdown-section">
+      <h3 class="countdown-title">⏱ NEXT ROUND BEGINS IN:</h3>
+      <div class="countdown-display">
+        <div class="time-unit">
+          <span class="time-value" id="hours">00</span>
+          <span class="time-label">Hours</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-value" id="minutes">00</span>
+          <span class="time-label">Minutes</span>
+        </div>
+        <span class="time-sep">:</span>
+        <div class="time-unit">
+          <span class="time-value" id="seconds">00</span>
+          <span class="time-label">Seconds</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Games Section -->
+    <div class="games-section">
+      <h3 class="games-title">SELECT YOUR TRIAL</h3>
+      <div class="games-grid">
+        <div class="game-card" data-game="inferno">
+          <div class="game-icon">🔥</div>
+          <h4 class="game-name">Inferno Protocol</h4>
+          <p class="game-desc">Navigate blazing grids without triggering heat sensors. Speed is survival.</p>
+          <div class="game-difficulty easy">EASY</div>
+        </div>
+        <div class="game-card" data-game="depth">
+          <div class="game-icon">🌊</div>
+          <h4 class="game-name">Depth Charge</h4>
+          <p class="game-desc">Dive into pressure zones. Every second drains your reserves.</p>
+          <div class="game-difficulty medium">MEDIUM</div>
+        </div>
+        <div class="game-card" data-game="voltage">
+          <div class="game-icon">⚡</div>
+          <h4 class="game-name">Voltage Maze</h4>
+          <p class="game-desc">Live walls, shifting floors. Your reflexes are your only armor.</p>
+          <div class="game-difficulty medium">MEDIUM</div>
+        </div>
+        <div class="game-card" data-game="final">
+          <div class="game-icon">💀</div>
+          <h4 class="game-name">Final Reckoning</h4>
+          <p class="game-desc">The last trial. No mercy. The arena chooses one victor.</p>
+          <div class="game-difficulty extreme">EXTREME</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini Quiz Section -->
+    <div class="quiz-section">
+      <h3 class="quiz-title">🎯 SURVIVAL KNOWLEDGE TEST</h3>
+      <p class="quiz-subtitle">Answer correctly to boost your registration priority</p>
+      <div class="quiz-container" id="quizContainer">
+        <div class="quiz-question" id="quizQuestion">Loading question...</div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-result" id="quizResult"></div>
+        <div class="quiz-score">Score: <span id="quizScore">0</span>/3</div>
+      </div>
+    </div>
+
+    <!-- Registration Form -->
+    <div class="reg-container">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      
+      <div id="regForm">
+        <h3 style="font-family:'Orbitron',monospace;text-align:center;margin-bottom:2rem;letter-spacing:2px">PLAYER REGISTRATION</h3>
+        
+        <div class="form-group">
+          <input type="text" id="fname" placeholder=" " autocomplete="off">
+          <label for="fname">Full Name</label>
+          <div class="error-msg">Name must be at least 2 characters.</div>
+        </div>
+        
+        <div class="form-group">
+          <input type="email" id="femail" placeholder=" " autocomplete="off">
+          <label for="femail">Email Address</label>
+          <div class="error-msg">Enter a valid email address.</div>
+        </div>
+        
+        <div class="form-group">
+          <input type="number" id="fage" placeholder=" " min="13" max="99" autocomplete="off">
+          <label for="fage">Age</label>
+          <div class="error-msg">Age must be between 13 and 99.</div>
+        </div>
+        
+        <div class="form-group">
+          <input type="text" id="fpid" placeholder=" " autocomplete="off">
+          <label for="fpid">Player ID (e.g. PLAYER-001)</label>
+          <div class="error-msg">Player ID must be at least 3 characters.</div>
+        </div>
+        
+        <div class="form-group">
+          <select id="ftrial">
+            <option value="" disabled selected></option>
+            <option>Inferno Protocol</option>
+            <option>Depth Charge</option>
+            <option>Voltage Maze</option>
+            <option>Final Reckoning</option>
+          </select>
+          <label for="ftrial">Select Your Trial</label>
+          <div class="error-msg">Please select a trial.</div>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="fterms">
+          <label for="fterms">I accept the <a href="#">Arena Terms & Conditions</a></label>
+        </div>
+        
+        <button class="form-submit" id="submitBtn" onclick="submitForm()">⚔ ENTER THE ARENA</button>
+      </div>
+
+      <div class="success-msg" id="successMsg">
+        <div class="success-icon">🏆</div>
+        <h3>WELCOME TO THE ARENA</h3>
+        <p style="color:rgba(232,234,237,0.6);margin-top:1rem;letter-spacing:1px;">Your registration is confirmed. Prepare for battle.</p>
+      </div>
+    </div>
+
+    <!-- Dynamic Leaderboard -->
+    <div class="leaderboard-section">
+      <h3 class="lb-title">🏆 LIVE LEADERBOARD</h3>
+      <p class="lb-subtitle">Top survivors ranked by performance</p>
+      <div class="lb-container">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Trial</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+        <button class="simulate-btn" onclick="updateLeaderboard()">⚡ Simulate Round</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js for animation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+'use strict';
+
+// ════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════
+const lerp=(a,b,t)=>a+(b-a)*t;
+const W=()=>window.innerWidth, H=()=>window.innerHeight;
+
+// ════════════════════════════════════════════════════
+// CURSOR SYSTEM
+// ════════════════════════════════════════════════════
+const curRing=document.getElementById('cursor-ring');
+const curDot=document.getElementById('cursor-dot');
+let curX=W()/2,curY=H()/2,ringX=W()/2,ringY=H()/2;
+
+window.addEventListener('mousemove',e=>{
+  curX=e.clientX;curY=e.clientY;
+  curDot.style.left=curX+'px';curDot.style.top=curY+'px';
+  const tr=document.createElement('div');
+  tr.className='cursor-trail';
+  tr.style.cssText=`left:${curX}px;top:${curY}px`;
+  document.body.appendChild(tr);
+  setTimeout(()=>tr.remove(),500);
+});
+
+function updateCursor(){
+  ringX=lerp(ringX,curX,.12);ringY=lerp(ringY,curY,.12);
+  curRing.style.left=ringX+'px';curRing.style.top=ringY+'px';
+  requestAnimationFrame(updateCursor);
+}
+updateCursor();
+
+// ════════════════════════════════════════════════════
+// THREE.JS SCENE (Simplified for performance)
+// ════════════════════════════════════════════════════
+const canvas=document.getElementById('bg-canvas');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.setSize(W(),H());
+renderer.setClearColor(0x020510,1);
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,W()/H(),.1,100);
+camera.position.set(0,2,10);
+
+scene.add(new THREE.AmbientLight(0x05081a,1));
+const light1=new THREE.PointLight(0x7B2FF7,3,20);light1.position.set(-5,3,0);scene.add(light1);
+const light2=new THREE.PointLight(0x00F5FF,2,15);light2.position.set(5,2,3);scene.add(light2);
+
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  light1.position.x=Math.sin(t*.3)*6;
+  light2.position.x=Math.cos(t*.4)*6;
+  renderer.render(scene,camera);
+}
+animate();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=W()/H();camera.updateProjectionMatrix();
+  renderer.setSize(W(),H());
+});
+
+// ════════════════════════════════════════════════════
+// INTRO SEQUENCE
+// ════════════════════════════════════════════════════
+const intro=document.getElementById('intro-overlay');
+const introPct=document.getElementById('introPct');
+let pct=0;
+const pctTimer=setInterval(()=>{
+  pct+=Math.random()*12+3;
+  if(pct>=100){pct=100;clearInterval(pctTimer);}
+  introPct.textContent='LOADING... '+Math.floor(pct)+'%';
+},100);
+
+setTimeout(()=>{
+  intro.classList.add('fade');
+  setTimeout(()=>intro.remove(),1300);
+},2500);
+
+// After 5 seconds, transition to registration
+setTimeout(()=>{
+  document.getElementById('animation-scene').classList.add('hidden');
+  setTimeout(()=>{
+    document.getElementById('registration-page').classList.add('visible');
+  },1000);
+},5000);
+
+// ════════════════════════════════════════════════════
+// COUNTDOWN TIMER
+// ════════════════════════════════════════════════════
+let totalSeconds = 3 * 3600 + 45 * 60 + 30; // 3 hours, 45 minutes, 30 seconds
+
+function updateCountdown() {
+  if (totalSeconds <= 0) {
+    document.getElementById('hours').textContent = '00';
+    document.getElementById('minutes').textContent = '00';
+    document.getElementById('seconds').textContent = '00';
+    // Flash effect when timer reaches zero
+    document.querySelectorAll('.time-unit').forEach(unit => {
+      unit.style.animation = 'flash 0.5s ease 3';
+    });
+    return;
+  }
+  
+  totalSeconds--;
+  const h = Math.floor(totalSeconds / 3600);
+  const m = Math.floor((totalSeconds % 3600) / 60);
+  const s = totalSeconds % 60;
+  
+  document.getElementById('hours').textContent = String(h).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ════════════════════════════════════════════════════
+// DARK/LIGHT THEME TOGGLE
+// ════════════════════════════════════════════════════
+const themeToggle = document.getElementById('themeToggle');
+let isDark = true;
+
+themeToggle.addEventListener('click', () => {
+  isDark = !isDark;
+  document.body.classList.toggle('light-theme', !isDark);
+  themeToggle.querySelector('.theme-icon').textContent = isDark ? '🌙' : '☀️';
+  
+  // Save preference
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+// Load saved theme
+const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+  isDark = false;
+  document.body.classList.add('light-theme');
+  themeToggle.querySelector('.theme-icon').textContent = '☀️';
+}
+
+// ════════════════════════════════════════════════════
+// MINI QUIZ
+// ════════════════════════════════════════════════════
+const quizQuestions = [
+  {
+    question: "What is the most important survival skill in the arena?",
+    options: ["Speed", "Strategy", "Strength", "Luck"],
+    correct: 1
+  },
+  {
+    question: "How many trials must you complete to win?",
+    options: ["2", "3", "4", "5"],
+    correct: 2
+  },
+  {
+    question: "What happens when the countdown reaches zero?",
+    options: ["Game starts", "Registration closes", "Arena resets", "New round begins"],
+    correct: 3
+  }
+];
+
+let currentQuestion = 0;
+let quizScore = 0;
+
+function loadQuestion() {
+  if (currentQuestion >= quizQuestions.length) {
+    document.getElementById('quizQuestion').textContent = '🎉 Quiz Complete!';
+    document.getElementById('quizOptions').innerHTML = '';
+    document.getElementById('quizResult').innerHTML = `<p style="color:#00FF88;font-weight:600">Final Score: ${quizScore}/${quizQuestions.length}</p>`;
+    return;
+  }
+  
+  const q = quizQuestions[currentQuestion];
+  document.getElementById('quizQuestion').textContent = q.question;
+  document.getElementById('quizResult').innerHTML = '';
+  
+  const optionsHTML = q.options.map((opt, i) => 
+    `<button class="quiz-option" onclick="checkAnswer(${i})">${opt}</button>`
+  ).join('');
+  
+  document.getElementById('quizOptions').innerHTML = optionsHTML;
+}
+
+function checkAnswer(selected) {
+  const q = quizQuestions[currentQuestion];
+  const resultDiv = document.getElementById('quizResult');
+  
+  if (selected === q.correct) {
+    quizScore++;
+    resultDiv.innerHTML = '<p style="color:#00FF88">✓ Correct!</p>';
+  } else {
+    resultDiv.innerHTML = '<p style="color:#FF3B3B">✗ Wrong! Correct answer: ' + q.options[q.correct] + '</p>';
+  }
+  
+  document.getElementById('quizScore').textContent = quizScore;
+  
+  setTimeout(() => {
+    currentQuestion++;
+    loadQuestion();
+  }, 1500);
+}
+
+// Initialize quiz after page loads
+setTimeout(() => {
+  loadQuestion();
+}, 6000);
+
+// ════════════════════════════════════════════════════
+// GAME CARD SELECTION
+// ════════════════════════════════════════════════════
+document.querySelectorAll('.game-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.game-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    
+    const gameName = card.querySelector('.game-name').textContent;
+    const select = document.getElementById('ftrial');
+    select.value = gameName;
+    select.classList.add('has-value');
+    updateProgress();
+    
+    // Smooth scroll to form
+    document.querySelector('.reg-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+});
+
+// ════════════════════════════════════════════════════
+// FORM VALIDATION & PROGRESS
+// ════════════════════════════════════════════════════
+const formFields = ['fname','femail','fage','fpid','ftrial'];
+
+function updateProgress() {
+  let filled = 0;
+  formFields.forEach(id => { 
+    if (document.getElementById(id)?.value?.trim()) filled++; 
+  });
+  const terms = document.getElementById('fterms').checked ? 1 : 0;
+  const pct = Math.round(((filled + terms) / (formFields.length + 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+formFields.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', updateProgress);
+});
+document.getElementById('fterms').addEventListener('change', updateProgress);
+
+document.getElementById('ftrial').addEventListener('change', function() {
+  this.classList.add('has-value');
+  updateProgress();
+});
+
+function validateEmail(v) { 
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); 
+}
+
+function setError(id, show) {
+  const g = document.getElementById(id).closest('.form-group');
+  g.classList.toggle('error', show);
+  if (show) { 
+    g.classList.remove('error'); 
+    void g.offsetWidth; 
+    g.classList.add('error'); 
+  }
+  return !show;
+}
+
+function submitForm() {
+  const name = document.getElementById('fname').value.trim();
+  const email = document.getElementById('femail').value.trim();
+  const age = parseInt(document.getElementById('fage').value);
+  const pid = document.getElementById('fpid').value.trim();
+  const trial = document.getElementById('ftrial').value;
+  const terms = document.getElementById('fterms').checked;
+
+  let valid = true;
+  valid = setError('fname', name.length < 2) && valid;
+  valid = setError('femail', !validateEmail(email)) && valid;
+  valid = setError('fage', isNaN(age) || age < 13 || age > 99) && valid;
+  valid = setError('fpid', pid.length < 3) && valid;
+  valid = setError('ftrial', !trial) && valid;
+
+  if (!valid) return;
+  if (!terms) { 
+    alert('Please accept the terms to enter the arena.'); 
+    return; 
+  }
+
+  document.getElementById('progressFill').style.width = '100%';
+  
+  setTimeout(() => {
+    document.getElementById('regForm').style.display = 'none';
+    const s = document.getElementById('successMsg');
+    s.style.display = 'block';
+    s.style.animation = 'fadeUpIn 0.6s ease forwards';
+    
+    // Add player to leaderboard
+    addPlayerToLeaderboard(name, trial);
+  }, 400);
+}
+
+// ════════════════════════════════════════════════════
+// DYNAMIC LEADERBOARD
+// ════════════════════════════════════════════════════
+const TRIALS = ['Inferno Protocol','Depth Charge','Voltage Maze','Final Reckoning'];
+const PLAYER_NAMES = ['GHOST_X','NEON_BLADE','VECTOR_7','SHADOW_1','STORM_9','APEX_00','PHANTOM_Z','ROGUE_3'];
+
+let leaderboardData = PLAYER_NAMES.map((name, i) => ({
+  name: name,
+  trial: TRIALS[i % 4],
+  score: Math.floor(Math.random() * 7000) + 2000,
+  alive: Math.random() > 0.2
+}));
+
+function renderLeaderboard() {
+  leaderboardData.sort((a, b) => b.score - a.score);
+  const tbody = document.getElementById('leaderboardBody');
+  const maxScore = Math.max(...leaderboardData.map(p => p.score), 1);
+
+  tbody.innerHTML = leaderboardData.map((player, i) => {
+    const rank = i + 1;
+    let rankBadge;
+    if (rank === 1) rankBadge = '<span class="rank-badge gold">🥇 1</span>';
+    else if (rank === 2) rankBadge = '<span class="rank-badge silver">🥈 2</span>';
+    else if (rank === 3) rankBadge = '<span class="rank-badge bronze">🥉 3</span>';
+    else rankBadge = `<span class="rank-badge">#${rank}</span>`;
+
+    const scoreWidth = Math.round((player.score / maxScore) * 100);
+    const status = player.alive 
+      ? '<span class="status-alive">● ALIVE</span>' 
+      : '<span class="status-eliminated">✕ ELIMINATED</span>';
+
+    return `<tr class="lb-row">
+      <td>${rankBadge}</td>
+      <td class="player-name">${player.name}</td>
+      <td class="trial-name">${player.trial}</td>
+      <td>
+        <div class="score-display">
+          <div class="score-bar">
+            <div class="score-fill" style="width:${scoreWidth}%"></div>
+          </div>
+          <span class="score-value">${player.score.toLocaleString()}</span>
+        </div>
+      </td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+function addPlayerToLeaderboard(name, trial) {
+  leaderboardData.push({
+    name: name.toUpperCase(),
+    trial: trial,
+    score: Math.floor(Math.random() * 1000) + 500,
+    alive: true
+  });
+  renderLeaderboard();
+  
+  // Scroll to leaderboard
+  setTimeout(() => {
+    document.querySelector('.leaderboard-section').scrollIntoView({ behavior: 'smooth' });
+  }, 500);
+}
+
+function updateLeaderboard() {
+  leaderboardData.forEach(player => {
+    if (player.alive) {
+      player.score += Math.floor(Math.random() * 1200) + 200;
+      if (Math.random() < 0.12) player.alive = false;
+    }
+  });
+  renderLeaderboard();
+  
+  // Flash animation
+  document.querySelectorAll('.lb-row').forEach(row => {
+    row.style.animation = 'none';
+    void row.offsetWidth;
+    row.style.animation = 'rowFlash 0.6s ease';
+  });
+}
+
+// Initialize leaderboard
+setTimeout(() => {
+  renderLeaderboard();
+}, 6500);
+
+// Auto-update leaderboard every 15 seconds
+setInterval(() => {
+  if (Math.random() > 0.5) updateLeaderboard();
+}, 15000);
+
+</script>
+
+</body>
+</html>
